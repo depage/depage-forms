@@ -7,8 +7,11 @@ doc:
 	cd Docs ; git clone https://github.com/depage/depage-docu.git depage-docu || true
 	( cat Docs/Doxyfile ; echo "PROJECT_NUMBER=$(VERSION)" ) | doxygen -
 
-test:
-	cd Tests; $(MAKE) $(MFLAGS)
+test: vendor/bin/phpunit
+	vendor/bin/phpunit --configuration Tests/PhpUnit.xml Tests/
+
+vendor/bin/phpunit: composer.json
+	composer install
 
 release: clean jsmin
 	mkdir -p Release
@@ -28,12 +31,8 @@ jstest:
 	bun test src/tests
 
 clean:
-	$(RM) Docs/depage-docu/ Docs/html/
-	cd Tests; $(MAKE) $(MFLAGS) clean
+	$(RM) Docs/depage-docu/ Docs/html/ vendor/ .phpunit.cache/ Tests/phpunit/
 	${RM} Release
 
-.PHONY: all
-.PHONY: clean
-.PHONY: test
-.PHONY: doc
+.PHONY: all clean test doc release min jsmin jstest
 

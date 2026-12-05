@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"
+         bootstrap="bootstrap.php"
+         cacheDirectory=".phpunit.cache"
+         colors="true">
+    <testsuites>
+        <testsuite name="depage-forms">
+            <directory suffix="Test.php">.</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>../</directory>
+        </include>
+        <exclude>
+            <directory>../Tests</directory>
+            <directory>../vendor</directory>
+        </exclude>
+    </source>
+</phpunit>
