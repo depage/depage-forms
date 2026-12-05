@@ -2,6 +2,7 @@
 .env
 node_modules/
 .phpunit.cache/
+/Tests/.phpunit.cache/
 .phpunit.result.cache
 .php-cs-fixer.cache
 .DS_Store
