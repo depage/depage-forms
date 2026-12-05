@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    placeholderMultiple.php
+ * @file    Elements/PlaceholderMultiple.php
  * @brief   adds a placeholder for an array element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

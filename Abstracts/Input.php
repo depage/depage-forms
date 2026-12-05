@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file input.php
+ * @file Abstracts/Input.php
  * @brief abstract input element class
  *
  * @author Frank Hellenkamp <jonas@depage.net>

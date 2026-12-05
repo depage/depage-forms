@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    month.php
+ * @file    Elements/Month.php
  * @brief   month input element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    state.php
+ * @file    Elements/State.php
  * @brief   state select input element
  *
  * @author Ben Wallis <benedict_wallis@yahoo.co.uk>

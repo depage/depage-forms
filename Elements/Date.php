@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    date.php
+ * @file    Elements/Date.php
  * @brief   date input element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

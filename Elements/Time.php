@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    time.php
+ * @file    Elements/Time.php
  * @brief   time input element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    text.php
+ * @file    Elements/Button.php
  * @brief   text input element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

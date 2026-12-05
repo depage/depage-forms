@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    elements/range.php
+ * @file    Elements/Range.php
  * @brief   range input element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

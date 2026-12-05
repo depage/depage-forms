@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    multiple.php
+ * @file    Elements/Multiple.php
  * @brief   multiple input element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

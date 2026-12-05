@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    step.php
+ * @file    Elements/Step.php
  * @brief   step container element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

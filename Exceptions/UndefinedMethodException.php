@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    UndefinedMethodException.php
+ * @file    Exceptions/UndefinedMethodException.php
  * @brief   unknown element type exception class
  *
  * @author Frank Hellenkamp <jonas@depage.net>

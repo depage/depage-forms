@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    color.php
+ * @file    Elements/Color.php
  * @brief   color input element
  **/
 

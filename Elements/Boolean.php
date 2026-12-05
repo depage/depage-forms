@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    boolean.php
+ * @file    Elements/Boolean.php
  * @brief   boolean input element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

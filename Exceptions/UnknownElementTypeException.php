@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    unknownElementTypeException.php
+ * @file    Exceptions/UnknownElementTypeException.php
  * @brief   unknown element type exception class
  *
  * @author Frank Hellenkamp <jonas@depage.net>

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    single.php
+ * @file    Elements/Single.php
  * @brief   single input element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

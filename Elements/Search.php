@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    search.php
+ * @file    Elements/Search.php
  * @brief   search input element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    htmldom.php
+ * @file    Abstracts/HtmlDom.php
  * @brief   DOM-class for html-content
  *
  * @author    Frank Hellenkamp [jonas@depage.net]

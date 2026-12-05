@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    textarea.php
+ * @file    Elements/Textarea.php
  * @brief   textarea input element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

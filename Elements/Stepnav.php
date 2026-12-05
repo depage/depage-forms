@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    stepnav.php
+ * @file    Elements/Stepnav.php
  * @brief   Navigation element for steps
  *
  * @author Frank Hellenkamp <jonas@depage.net>

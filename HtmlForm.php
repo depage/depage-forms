@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    htmlform.php
+ * @file    HtmlForm.php
  * @brief   htmlform class and autoloader
  *
  * @author  Frank Hellenkamp <jonas@depage.net>

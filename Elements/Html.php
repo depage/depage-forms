@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    html.php
+ * @file    Elements/Html.php
  * @brief   html element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

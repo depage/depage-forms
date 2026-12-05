@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    week.php
+ * @file    Elements/Week.php
  * @brief   week input element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

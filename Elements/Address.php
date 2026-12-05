@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    address.php
+ * @file    Elements/Address.php
  * @brief   address fieldset element
  *
  * @author Ben Wallis <benedict_wallis@yahoo.co.uk>

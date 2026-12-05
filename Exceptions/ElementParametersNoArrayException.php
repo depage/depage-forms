@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    elementParametersNoArrayException.php
+ * @file    Exceptions/ElementParametersNoArrayException.php
  * @brief   element parameters no array exception class
  *
  * @author Frank Hellenkamp <jonas@depage.net>

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    richtext.php
+ * @file    Elements/Richtext.php
  * @brief   richtext input element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

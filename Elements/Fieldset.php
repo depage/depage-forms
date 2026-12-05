@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    fieldset.php
+ * @file    Elements/Fieldset.php
  * @brief   fieldset container element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

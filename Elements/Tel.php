@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    elements/tel.php
+ * @file    Elements/Tel.php
  * @brief   tel input element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

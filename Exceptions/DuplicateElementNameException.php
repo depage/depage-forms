@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    duplicateElementNameException.php
+ * @file    Exceptions/DuplicateElementNameException.php
  * @brief   duplicate element name exception class
  *
  * @author Frank Hellenkamp <jonas@depage.net>

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    placeholder.php
+ * @file    Elements/Placeholder.php
  * @brief   Adds a Placeholder for a form element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

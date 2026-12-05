@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    country.php
+ * @file    Elements/Country.php
  * @brief   country select input element
  *
  * @author Ben Wallis <benedict_wallis@yahoo.co.uk>

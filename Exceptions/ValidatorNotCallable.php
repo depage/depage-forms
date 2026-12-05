@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    validatorNotCallable.php
+ * @file    Exceptions/ValidatorNotCallable.php
  * @brief   validator not callable exception
  *
  * @author Frank Hellenkamp <jonas@depage.net>

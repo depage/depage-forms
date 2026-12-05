@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    creditcard.php
+ * @file    Elements/Creditcard.php
  * @brief   creditcard fieldset element
  *
  * @author Frank Hellenkamp <jonas@depage.net>

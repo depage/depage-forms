@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file container.php
+ * @file Abstracts/Container.php
  * @brief abstract container element class
  *
  * @author Frank Hellenkamp <jonas@depage.net>

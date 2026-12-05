@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    invalidElementNameException.php
+ * @file    Exceptions/InvalidElementNameException.php
  * @brief   invalid element name exception class
  *
  * @author Frank Hellenkamp <jonas@depage.net>

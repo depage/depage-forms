@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    elementException.php
+ * @file    Exceptions/ElementException.php
  * @brief   element exception
  *
  * @author Frank Hellenkamp <jonas@depage.net>

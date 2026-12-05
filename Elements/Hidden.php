@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @file    hidden.php
+ * @file    Elements/Hidden.php
  * @brief   hidden input element
  *
  * @author Frank Hellenkamp <jonas@depage.net>
