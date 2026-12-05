@@ -8,3 +8,7 @@ node_modules/
 .DS_Store
 vendor/
 /Tests/phpunit/
+
+# doxygen theme and generated documentation
+/Docs/depage-docu/
+/Docs/html/
