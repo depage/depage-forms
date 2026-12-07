@@ -114,8 +114,156 @@ class Validator
     public function getPatternAttribute()
     {
         if (isset($this->regEx)) {
-            return ' pattern="' . htmlspecialchars(substr($this->regEx, 1, -1), ENT_QUOTES) . '"';
+            return ' pattern="' . htmlspecialchars(self::toVModeRegex($this->regEx), ENT_QUOTES) . '"';
         }
+    }
+    // }}}
+
+    // {{{ toVModeRegex()
+    /**
+     * @brief   converts a PCRE pattern to a pattern valid in the browser's
+     *          HTML pattern attribute
+     *
+     * Browsers compile the pattern attribute with the JavaScript "v"
+     * (unicodeSets) flag, which forbids unescaped "-" and the syntax
+     * characters ( ) [ ] { } / inside character classes unless they form
+     * valid escapes. This escapes them, keeping ranges (a-z) intact, so
+     * that PHP's preg_match() and the browser validation behave the same.
+     *
+     * @param  string $regEx PHP regular expression including delimiters
+     * @return string pattern valid in the HTML pattern attribute
+     **/
+    protected static function toVModeRegex($regEx)
+    {
+        $reserved = '()[]{}\/';
+
+        // strip delimiters
+        $pattern = $regEx;
+        if ((mb_strlen($pattern) > 2) && (mb_substr($pattern, 0, 1) === '/')) {
+            $pattern = mb_substr($pattern, 1, mb_strlen($pattern) - 2);
+        }
+
+        $out = "";
+        $inClass = false;
+        $first = false;    // nothing emitted in class yet (after [ or [^)
+        $prev = null;      // last emitted class member: "char" | "esc" | "caret" | "range" | null
+
+        for ($i = 0; $i < mb_strlen($pattern); $i++) {
+            $c = mb_substr($pattern, $i, 1);
+
+            // escape sequence: copy verbatim (\d, \w, \-, \., \p{...}, ...)
+            if ($c === '\\') {
+                if (($i + 1 < mb_strlen($pattern)) && in_array(mb_substr($pattern, $i + 1, 1), ['p', 'P'], true)) {
+                    // property class \p{...} / \P{...}: copy the whole brace block verbatim
+                    $j = $i + 2;
+                    $depth = 0;
+                    $block = '\\' . mb_substr($pattern, $i + 1, 1);
+                    while ($j < mb_strlen($pattern)) {
+                        $block .= mb_substr($pattern, $j, 1);
+                        if (mb_substr($pattern, $j, 1) === '{') {
+                            $depth++;
+                        } elseif (mb_substr($pattern, $j, 1) === '}') {
+                            $depth--;
+                            if ($depth === 0) {
+                                $j++;
+                                break;
+                            }
+                        }
+                        $j++;
+                    }
+                    $out .= $block;
+                    $i = $j - 1;
+                    if ($inClass) {
+                        $prev = 'esc';
+                        $first = false;
+                    }
+                    continue;
+                }
+
+                $out .= $c;
+                if ($i + 1 < mb_strlen($pattern)) {
+                    $i++;
+                    $out .= mb_substr($pattern, $i, 1);
+                }
+                if ($inClass) {
+                    $prev = 'esc';
+                    $first = false;
+                }
+                continue;
+            }
+
+            if (!$inClass) {
+                if ($c === '[') {
+                    $inClass = true;
+                    $first = true;
+                    $prev = null;
+                    $out .= $c;
+                } else {
+                    $out .= $c;
+                }
+                continue;
+            }
+
+            // ---- inside class ----
+
+            if ($first) {
+                if ($c === '^') {
+                    $out .= '^';
+                    $prev = 'caret';
+                    // keep $first: a ] or - right after [^ is still literal
+                } elseif ($c === '-') {
+                    // a hyphen at the start of the class is a literal: escape it
+                    $out .= '\\-';
+                    $prev = 'esc';
+                    $first = false;
+                } elseif ($c === ']') {
+                    // a ] right after [ or [^ is a literal: escape it
+                    $out .= '\\]';
+                    $prev = 'char';
+                    $first = false;
+                } else {
+                    $out .= (strpos($reserved, $c) !== false) ? '\\' . $c : $c;
+                    $prev = 'char';
+                    $first = false;
+                }
+                continue;
+            }
+
+            if ($c === ']') {
+                $out .= $c; // closing bracket
+                $inClass = false;
+                $prev = null;
+                continue;
+            }
+
+            if ($c === '-') {
+                $next = ($i + 1 < mb_strlen($pattern)) ? mb_substr($pattern, $i + 1, 1) : null;
+                $endpointOk =
+                    ($next !== null) &&
+                    ($next !== ']') &&
+                    !(($next === '\\') && (($i + 2 < mb_strlen($pattern)) && (mb_substr($pattern, $i + 2, 1) === ']')));
+
+                if (($prev === 'char') && $endpointOk) {
+                    // real range a-z: keep hyphen + endpoint (escape reserved endpoint)
+                    $out .= '-';
+                    $i++;
+                    $ep = mb_substr($pattern, $i, 1);
+                    $out .= (strpos($reserved, $ep) !== false) ? '\\' . $ep : $ep;
+                    $prev = 'range';
+                    continue;
+                }
+
+                // literal hyphen: escape it
+                $out .= '\\-';
+                $prev = 'esc';
+                continue;
+            }
+
+            $out .= (strpos($reserved, $c) !== false) ? '\\' . $c : $c;
+            $prev = 'char';
+        }
+
+        return $out;
     }
     // }}}
 

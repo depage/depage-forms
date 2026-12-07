@@ -34,7 +34,7 @@ class creditcardToStringTest extends TestCase
             '<p id="formName-creditcardName_card_number" class="input-text" data-errormessage="Please enter valid data">' .
                 '<label>' .
                     '<span class="depage-label">Creditcard Number</span>' .
-                    '<input name="creditcardName_card_number" type="text" pattern="^(?:\d[ -]*?){13,16}$" value="">' .
+                    '<input name="creditcardName_card_number" type="text" pattern="^(?:\d[ \-]*?){13,16}$" value="">' .
                 '</label>' .
             '</p>' . "\n" .
             '<p id="formName-creditcardName_card_numbercheck" class="input-text" data-errormessage="Please enter valid data">' .
@@ -87,7 +87,7 @@ class creditcardToStringTest extends TestCase
             '<p id="formName-creditcardName_card_number" class="input-text required" data-errormessage="Please enter valid data">' .
                 '<label>' .
                     '<span class="depage-label">Creditcard Number <em>*</em></span>' .
-                    '<input name="creditcardName_card_number" type="text" required="required" pattern="^(?:\d[ -]*?){13,16}$" value="">' .
+                    '<input name="creditcardName_card_number" type="text" required="required" pattern="^(?:\d[ \-]*?){13,16}$" value="">' .
                 '</label>' .
             '</p>' . "\n" .
             '<p id="formName-creditcardName_card_numbercheck" class="input-text required" data-errormessage="Please enter valid data">' .
