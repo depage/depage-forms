@@ -108,7 +108,7 @@ class Text extends Abstracts\Input
     public function __toString(): string
     {
         $value              = $this->htmlValue();
-        $type               = strtolower($this->type);
+        $type               = $this->htmlInputType();
         $inputAttributes    = $this->htmlInputAttributes();
         $marker             = $this->htmlMarker();
         $label              = $this->htmlLabel();
@@ -126,6 +126,22 @@ class Text extends Abstracts\Input
             . $errorMessage
             . $helpMessage
         . "</p>\n";
+    }
+    // }}}
+
+    // {{{ htmlInputType()
+    /**
+     * @brief   Returns the HTML input type attribute.
+     *
+     * Subclasses can override this to render a different input type
+     * than the one derived from the class name, without changing the
+     * wrapper class (which stays derived from the element type).
+     *
+     * @return string $type HTML input type
+     **/
+    protected function htmlInputType(): string
+    {
+        return strtolower($this->type);
     }
     // }}}
 

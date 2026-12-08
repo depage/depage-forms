@@ -38,14 +38,15 @@ class colorToStringTest extends TestCase
 
     // {{{ testAlpha()
     /**
-     * Element with alpha option renders the data-alpha attribute.
+     * Element with alpha option renders a text input, because native
+     * color inputs would drop the alpha channel of the value.
      **/
     public function testAlpha()
     {
         $expected = '<p id="formName-textName" class="input-color" data-errormessage="Please enter valid data">'
             . '<label>'
                 . '<span class="depage-label">textName</span>'
-                . '<input name="textName" type="color" data-alpha="true" value="#ff993380">'
+                . '<input name="textName" type="text" data-alpha="true" value="#ff993380">'
             . '</label>'
         . '</p>' . "\n";
 
@@ -53,6 +54,27 @@ class colorToStringTest extends TestCase
             'alpha' => true,
         ], $this->form);
         $color->setValue('#ff993380');
+        $this->assertEquals($expected, $color->__toString());
+    }
+    // }}}
+
+    // {{{ testNormalize()
+    /**
+     * Values without leading # are normalized before rendering.
+     **/
+    public function testNormalize()
+    {
+        $expected = '<p id="formName-textName" class="input-color" data-errormessage="Please enter valid data">'
+            . '<label>'
+                . '<span class="depage-label">textName</span>'
+                . '<input name="textName" type="text" data-alpha="true" value="#ff993380">'
+            . '</label>'
+        . '</p>' . "\n";
+
+        $color = new Color('textName', [
+            'alpha' => true,
+        ], $this->form);
+        $color->setValue('ff993380');
         $this->assertEquals($expected, $color->__toString());
     }
     // }}}
