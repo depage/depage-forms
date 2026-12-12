@@ -146,7 +146,7 @@ class Captcha extends Text
     {
         $this->captcha->setPhrase($this->sessionSlot['formCaptcha'] ?? "");
 
-        if (!$this->captcha->testPhrase($value)) {
+        if (!$this->captcha->testPhrase((string) $value)) {
             $this->getNewPhrase();
 
             return false;
