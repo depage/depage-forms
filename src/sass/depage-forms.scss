@@ -32,6 +32,89 @@ $depageFormRadiobuttonSize: 1em !default;
 $depageFormRadiobuttonWidth: $depageFormRadiobuttonSize !default;
 $depageFormRadiobuttonHeight: $depageFormRadiobuttonSize !default;
 
+// tom-select (the select enhancement that setupSelects() initializes):
+// the upstream stylesheet, imported with the depage-forms look mapped
+// onto its variables. The import is at the top level on purpose:
+// nesting it inside .depage-form would mangle the parent-selector
+// rules (they use patterns like ".ts-wrapper.multi.has-items &", which
+// would put the scope in the middle of the selector, where it can
+// never match). The namespace keeps the rules from colliding with
+// other tom-select instances on the same page.
+$select-ns: "df-ts";
+$select-font-family: inherit;
+$select-font-size: 1em;
+$select-line-height: 1em;
+$select-color-text: $depageFormTextColor;
+$select-color-border: $depageFormBorderColor;
+$select-color-highlight: $depageFormSelectionBackground;
+$select-color-input: $depageFormInputBackground;
+$select-color-input-full: $depageFormInputBackground;
+$select-color-disabled: $depageFormInputBackground;
+$select-color-item: $depageFormInputBackground;
+$select-color-item-text: $depageFormTextColor;
+$select-color-item-border: $depageFormBorderColor;
+$select-color-item-active: $depageFormSelectionBackground;
+$select-color-item-active-text: $depageFormSelectionColor;
+$select-color-item-active-border: $depageFormSelectionBackground;
+$select-color-dropdown: $depageFormInputBackground;
+$select-color-dropdown-border: $depageFormBorderColor;
+$select-color-dropdown-item-active: $depageFormSelectionBackground;
+$select-color-dropdown-item-active-text: $depageFormSelectionColor;
+$select-color-dropdown-item-create-text: $depageFormTextColor;
+$select-color-dropdown-item-create-active-text: $depageFormSelectionColor;
+$select-color-optgroup: $depageFormInputBackground;
+$select-color-optgroup-text: $depageFormTextColor;
+$select-shadow-input: none;
+$select-shadow-input-focus: none;
+$select-border-radius: $depageFormBorderRadius;
+$select-width-item-border: 0px;
+@import "tom-select/dist/scss/tom-select.scss";
+
+// depage-forms specific tom-select tweaks that the upstream stylesheet
+// does not cover. Scoped to .depage-form so they only apply to the
+// forms htmlform initializes.
+.depage-form {
+    // the control is a form input: it gets the form's width and the
+    // form's padding (the upstream stylesheet would give it 100% and
+    // its own padding)
+    .df-ts-control {
+        padding: 8px 12px;
+    }
+    .df-ts-wrapper.multi.has-items .df-ts-control {
+        padding: 6px 8px 3px;
+    }
+    // the dropdown is rendered inside the wrapper (not the body), so it
+    // needs an explicit width to match the control; upstream only sets
+    // it when the dropdown is rendered into the body. The width must
+    // match the control's width, not the wrapper's (100%), otherwise
+    // the dropdown is wider than the control
+    .df-ts-dropdown {
+        width: 66.6667%;
+        z-index: 100000;
+        margin: -1px 0 0 0;
+        border-top: 0 none;
+    }
+    // ...and follow the control when the layout makes the control full
+    // width (labels on top, mobile layout)
+    &.labels-on-top .df-ts-dropdown,
+    .labels-on-top .df-ts-dropdown {
+        width: 100%;
+    }
+    // hide the original select that tom-select replaces
+    .df-ts-wrapper + select.ts-hidden-accessible,
+    select.ts-hidden-accessible {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0 0 0 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+    }
+}
+
 // {{{ mixin: radius
 @mixin radius($radius, $vert: "", $horiz: "") {
     $other: "";
@@ -116,7 +199,7 @@ $depageFormRadiobuttonHeight: $depageFormRadiobuttonSize !default;
         select,
         textarea,
         .textarea,
-        .ts-control {
+        .df-ts-control {
             width: 100%;
         }
         .errormessage {
@@ -146,7 +229,10 @@ $depageFormRadiobuttonHeight: $depageFormRadiobuttonSize !default;
             select,
             textarea,
             .textarea,
-            .ts-control {
+            .df-ts-control {
+                width: 100%;
+            }
+            .df-ts-dropdown {
                 width: 100%;
             }
             .errormessage {
@@ -189,7 +275,7 @@ $depageFormRadiobuttonHeight: $depageFormRadiobuttonSize !default;
     select,
     textarea,
     .textarea,
-    .ts-control {
+    .df-ts-control {
         width: 66.6667%;
         font-family: inherit;
         font-size: 1em;
@@ -457,308 +543,6 @@ $depageFormRadiobuttonHeight: $depageFormRadiobuttonSize !default;
     }
     // }}}
 
-    // javascript based controls:
-    // {{{ tom-select
-    .ts-dropdown-header {
-        position: relative;
-        padding: 5px 8px;
-        border-bottom: 1px solid $depageFormBorderColor;
-        background: #f8f8f8;
-        @include radius($depageFormBorderRadius $depageFormBorderRadius 0 0);
-    }
-    .ts-dropdown-header-close {
-        position: absolute;
-        right: 8px;
-        top: 50%;
-        color: #303030;
-        opacity: 0.4;
-        margin-top: -12px;
-        line-height: 20px;
-        font-size: 20px !important;
-    }
-    .ts-dropdown-header-close:hover {
-        color: #000000;
-    }
-    .ts-dropdown .optgroup-header {
-        color: #303030;
-    }
-    .ts-dropdown .optgroup [data-value] {
-        padding-left: 20px !important;
-    }
-    .ts-dropdown.plugin-optgroup_columns .optgroup {
-        border-right: 1px solid #f2f2f2;
-        border-top: 0 none;
-        float: left;
-        -webkit-box-sizing: border-box;
-        -moz-box-sizing: border-box;
-        box-sizing: border-box;
-    }
-    .ts-dropdown.plugin-optgroup_columns .optgroup:last-child {
-        border-right: 0 none;
-    }
-    .ts-dropdown.plugin-optgroup_columns .optgroup:before {
-        display: none;
-    }
-    .ts-dropdown.plugin-optgroup_columns .optgroup-header {
-        border-top: 0 none;
-    }
-    .ts-wrapper.plugin-remove_button .item {
-        position: relative;
-        padding-right: 20px !important;
-    }
-    .ts-wrapper.plugin-remove_button .item .remove {
-        z-index: 1;
-        position: absolute;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        width: 17px;
-        text-align: center;
-        font-size: 18px;
-        color: inherit;
-        text-decoration: none;
-        vertical-align: middle;
-        display: inline-block;
-        padding: 1px 0 0 0;
-        @include radius(0 $depageFormBorderRadius $depageFormBorderRadius 0);
-        -webkit-box-sizing: border-box;
-        -moz-box-sizing: border-box;
-        box-sizing: border-box;
-        color: color.mix($depageFormTextColor, $depageFormInputBackground, 50%);
-    }
-    .ts-wrapper.plugin-remove_button .item .remove:hover {
-        background: rgba(0, 0, 0, 0.05);
-    }
-    .ts-wrapper.plugin-remove_button .item.active .remove {
-        border-left-color: #cacaca;
-    }
-    .ts-wrapper.plugin-remove_button.disabled .item .remove:hover {
-        background: none;
-    }
-    .ts-wrapper.plugin-remove_button.disabled .item .remove {
-        border-left-color: #ffffff;
-    }
-    .ts-wrapper {
-        position: relative;
-    }
-    .ts-dropdown,
-    .ts-control,
-    .ts-control input {
-        color: $depageFormTextColor;
-        font-family: inherit;
-        font-size: 1em;
-        line-height: 1em;
-        -webkit-font-smoothing: inherit;
-    }
-    .ts-control,
-    .ts-wrapper.single.input-active .ts-control {
-        background: $depageFormInputBackground;
-        cursor: text;
-        display: inline-block;
-    }
-    .ts-control {
-        border-width: 1px;
-        border-style: solid;
-        border-color: $depageFormBorderColor;
-        padding: 8px 8px;
-        display: inline-block;
-        overflow: hidden;
-        position: relative;
-        z-index: 1;
-        -webkit-box-sizing: border-box;
-        -moz-box-sizing: border-box;
-        box-sizing: border-box;
-        @include radius($depageFormBorderRadius);
-    }
-    .ts-wrapper.multi .ts-control.has-items {
-        padding: 6px 8px 3px;
-    }
-    .ts-control.full {
-        background-color: $depageFormInputBackground;
-    }
-    .ts-control.disabled,
-    .ts-control.disabled * {
-        cursor: default !important;
-    }
-    .ts-control.focus {
-        border-color: $depageFormBorderColorFocus;
-        @include box-shadow(inset 0 1px 2px rgba(0, 0, 0, 0.2));
-        @include box-shadow(0 0 0.2em rgba(0, 0, 0, 0.5));
-    }
-    .error .ts-control {
-        border-color: $depageFormBorderColorError;
-    }
-    .ts-control > * {
-        vertical-align: baseline;
-        display: -moz-inline-stack;
-        display: inline-block;
-    }
-    .ts-wrapper.multi .ts-control > .item {
-        cursor: pointer;
-        margin: 0 3px 3px 0;
-        padding: 2px 6px;
-        background: color.adjust($depageFormInputBackground, $lightness: -10%, $space: hsl);
-        color: $depageFormTextColor;
-        @include radius($depageFormBorderRadius * 0.5);
-    }
-    .ts-wrapper.multi .ts-control > .item.active {
-        color: $depageFormSelectionColor;
-        background: $depageFormSelectionBackground;
-    }
-    .ts-wrapper.multi .ts-control.disabled > .item,
-    .ts-wrapper.multi .ts-control.disabled > .item.active {
-        color: #7d7d7d;
-        background: #ffffff;
-        border: 0 solid #ffffff;
-    }
-    .ts-control > input {
-        display: inline-block !important;
-        flex: 1 1 auto;
-        min-width: 0;
-        width: 100%;
-        padding: 0 !important;
-        min-height: 0 !important;
-        max-height: none !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-        text-indent: 0 !important;
-        border: 0 none !important;
-        background: none !important;
-        line-height: inherit !important;
-        -webkit-user-select: auto !important;
-        @include box-shadow(none !important);
-    }
-    .ts-control > input::-ms-clear {
-        display: none;
-    }
-    .ts-control > input:focus {
-        outline: none !important;
-    }
-    .ts-control::after {
-        content: ' ';
-        display: block;
-        clear: left;
-    }
-    .ts-control.dropdown-active::before {
-        content: ' ';
-        display: block;
-        position: absolute;
-        background: #f0f0f0;
-        height: 1px;
-        bottom: 0;
-        left: 0;
-        right: 0;
-    }
-    .ts-control.dropdown-active {
-        @include radius(0, "bottom", "left");
-        @include radius(0, "bottom", "right");
-    }
-    .ts-dropdown {
-        position: absolute;
-        left: 0;
-        // tom-select only sets the dropdown width itself when it is
-        // rendered into the body (dropdownParent: 'body'); inside the
-        // wrapper it needs an explicit width to match the control
-        width: 100%;
-        z-index: 100000;
-        border: 1px solid $depageFormBorderColorFocus;
-        background: #ffffff;
-        margin: -1px 0 0 0;
-        border-top: 0 none;
-        -webkit-box-sizing: border-box;
-        -moz-box-sizing: border-box;
-        box-sizing: border-box;
-        @include box-shadow(0 1px 3px rgba(0, 0, 0, 0.1));
-        @include radius(0 0 $depageFormBorderRadius $depageFormBorderRadius);
-    }
-    .ts-dropdown [data-selectable] {
-        cursor: pointer;
-        overflow: hidden;
-    }
-    .ts-dropdown [data-selectable] .highlight {
-        background: rgba(125, 168, 208, 0.2);
-        -webkit-border-radius: 1px;
-        -moz-border-radius: 1px;
-        border-radius: 1px;
-    }
-    .ts-dropdown [data-selectable],
-    .ts-dropdown .optgroup-header {
-        padding: 5px 8px;
-    }
-    .ts-dropdown .optgroup:first-child .optgroup-header {
-        border-top: 0 none;
-    }
-    .ts-dropdown .optgroup-header {
-        color: #303030;
-        background: #ffffff;
-        cursor: default;
-    }
-    .ts-dropdown .active {
-        color: $depageFormSelectionColor;
-        background: $depageFormSelectionBackground;
-    }
-    .ts-dropdown .active.create {
-        color: #495c68;
-    }
-    .ts-dropdown .create {
-        color: rgba(48, 48, 48, 0.5);
-    }
-    .ts-dropdown-content {
-        overflow-y: auto;
-        overflow-x: hidden;
-        max-height: 200px;
-    }
-    .ts-wrapper.single .ts-control,
-    .ts-wrapper.single .ts-control input {
-        cursor: pointer;
-    }
-    .ts-wrapper.single.input-active .ts-control,
-    .ts-wrapper.single.input-active .ts-control input {
-        cursor: text;
-    }
-    .ts-wrapper.single .ts-control:after {
-        content: ' ';
-        display: block;
-        position: absolute;
-        top: 50%;
-        right: 15px;
-        margin-top: -3px;
-        width: 0;
-        height: 0;
-        border-style: solid;
-        border-width: 5px 5px 0 5px;
-        border-color: #808080 transparent transparent transparent;
-    }
-    .ts-wrapper.single .ts-control.dropdown-active:after {
-        margin-top: -4px;
-        border-width: 0 5px 5px 5px;
-        border-color: transparent transparent #808080 transparent;
-    }
-    .ts-wrapper.rtl.single .ts-control:after {
-        left: 15px;
-        right: auto;
-    }
-    .ts-wrapper.rtl .ts-control > input {
-        margin: 0 4px 0 -2px !important;
-    }
-    .ts-wrapper .ts-control.disabled {
-        opacity: 0.5;
-        background-color: #fafafa;
-    }
-    // hide the original select that tom-select replaces
-    .ts-wrapper + select.ts-hidden-accessible,
-    select.ts-hidden-accessible {
-        position: absolute !important;
-        width: 1px !important;
-        height: 1px !important;
-        padding: 0 !important;
-        margin: -1px !important;
-        overflow: hidden !important;
-        clip: rect(0 0 0 0) !important;
-        white-space: nowrap !important;
-        border: 0 !important;
-    }
-    // }}}
     // {{{ richtext
     .input-richtext {
         .textarea,

@@ -1960,7 +1960,7 @@ export class DepageForm {
         form.addEventListener("keyup", (e) => {
             if (!e.target.matches("input, textarea")) return;
             // ignore tom-select's search input
-            if (e.target.closest(".ts-wrapper")) return;
+            if (e.target.closest(".df-ts-wrapper")) return;
 
             this.changed();
         });
@@ -2891,6 +2891,14 @@ export class DepageForm {
                 var maxItems = select.getAttribute("data-max-items");
                 var options = {
                     persist: false,
+                    // the depage-forms stylesheet namespaces the tom-select
+                    // classes (see the $select-ns mapping in
+                    // src/sass/depage-forms.scss), so the widget has to use
+                    // the same namespace
+                    wrapperClass: "df-ts-wrapper",
+                    controlClass: "df-ts-control",
+                    dropdownClass: "df-ts-dropdown",
+                    dropdownContentClass: "df-ts-dropdown-content",
                 };
 
                 // only override maxItems when it is set explicitly;

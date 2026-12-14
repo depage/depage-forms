@@ -19,7 +19,8 @@ await mkdir("dist", { recursive: true });
 for (const name of files) {
     const result = await sass.compileAsync(`src/sass/${name}.scss`, {
         style: "expanded",
-        loadPaths: ["src/sass"],
+        loadPaths: ["src/sass", "node_modules"],
+        silenceDeprecations: ["import"],
     });
 
     await writeFile(`dist/${name}.css`, result.css);

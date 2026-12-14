@@ -76,9 +76,9 @@ test("selects are enhanced with tom-select", async () => {
 
     expect(select.classList.contains("ts-hidden-accessible")).toBe(true);
 
-    var wrapper = form.querySelector(".ts-wrapper");
+    var wrapper = form.querySelector(".df-ts-wrapper");
     expect(wrapper).not.toBeNull();
-    expect(wrapper.querySelector(".ts-control")).not.toBeNull();
+    expect(wrapper.querySelector(".df-ts-control")).not.toBeNull();
 });
 // }}}
 
