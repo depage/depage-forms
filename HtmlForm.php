@@ -270,7 +270,7 @@ class HtmlForm extends Abstracts\Container
     {
         // workaround for crash with gettext when LANG is not set in the environment
         // gettext is used in default settings of some input elements (e,g, error messages)
-        if (empty(getenv('LANG'))) {
+        if (empty(getenv('LANG')) && is_callable("putenv")) {
             $fallback = getenv('LANGUAGE') ?: 'en_US.UTF-8';
             putenv('LANG=' . $fallback);
         }
