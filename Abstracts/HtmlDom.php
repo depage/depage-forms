@@ -53,6 +53,15 @@ class HtmlDom extends \DOMDocument
         'title',
         'data-dbid',
     ];
+
+    /**
+     * @brief DANGEROUS_SCHEMES
+     *
+     * URI schemes that must not be the value of an href/src/action/
+     * formaction attribute; cleanHTML and cleanXML share them
+     * @var array
+     **/
+    const DANGEROUS_SCHEMES = ['javascript', 'vbscript', 'data', 'file', 'blob', 'about'];
     // }}}
 
     // {{{ constructor()
@@ -184,10 +193,8 @@ class HtmlDom extends \DOMDocument
         }
         // }}}
 
-        // Blacklisted event handler attribute pattern for all common DOM events
-        $eventHandlerPattern = '/^on(abort|activate|afterprint|animationend|animationiteration|animationstart|beforeprint|beforeunload|beforecopy|beforecut|beforeeditfocus|beforepaste|beforescriptactivate|blur|bounce|cancel|change|click|close|command|componentending|componentloaded|contextmenu|copy|cut|dbclick|dblclick|delay|delete|drag|dragstart|drop|error|eval|exception|finish|focus|focusin|focusout|formchange|forminput|full-screen-change|fullscreenchange|fullscreenerror|gesturerotate|gesturestart|gestureswipe|gesturechange|hashchange|help|hoveroff|hoveron|input|invalid|keydown|keypress|keyup|listitemsenter|listitemsexit|load|loadeddata|loadedmetadata|loadend|loadstart|MSGestureChange|MSGestureDoubleTap|MSGestureEnd|MSGestureHold|MSGestureStart|MSGestureTap|MSGotPointerCapture|MSGestureTapAndHold|MSGestureUpdate|MSGotPointerCapture|MSHold|MSInertiaStart|MSPointerCancel|MSPointerDown|MSPointerMove|MSPointerOver|MSPointerOut|MSPointerUp|MSPan|MSPanStarted|MSPanupdate|MSRubberSelect|MSRubberSelectEnd|MSRubberSelectStart|MSScroll|MSScrollUpdate|MSManipulationStateChanged|MSGotPointerrcapture|MSReleasePointerCapture|MSScroll|MSScrollUpdate|MSZoom|MSZoomBegin|MSZoomEnd|open|orientationchange|overflowchanged|pause|paste|pauseanimation|restart|restored|save|scroll|seek|show|showMessage|sleep|split|start|submit|suspend|touchcancel|touchenter|touchleave|touchmove|touchstart|transitionend|unload|unpause|unseek|unshow|vibrate|webkitAnimationEnd|webkitAnimationIteration|webkitAnimationStart|webkitTransitionEnd|volumechange|waiting)|$/i';
-
-        $dangerousSchemes = ['javascript', 'vbscript', 'data', 'file', 'blob', 'about'];
+        // the dangerous URI schemes — the constant, shared with cleanXML()
+        $dangerousSchemes = self::DANGEROUS_SCHEMES;
 
         // {{{ move textNode in body into p-tags
         if ($wrapTextNodes) {
@@ -334,6 +341,212 @@ class HtmlDom extends \DOMDocument
             }
         }
         // }}}
+    }
+    // }}}
+
+    // {{{ loadXML()
+    /**
+     * @brief   loads xml content into the dom
+     *
+     * The xml path of loadHTML(): the content carries its root node —
+     * the content element it belongs to — so no body is wrapped around
+     * it, no text nodes are moved into paragraphs; the structure stays
+     * as it is. cleanXML() validates the loaded content.
+     *
+     * The nbsp entity is declared as in the html path — xml content
+     * carries it like html content does. The declaration goes in only
+     * when the source carries no DOCTYPE of its own — the skeleton of
+     * the html path and restored documents do, and a second
+     * declaration would make them malformed.
+     *
+     * @param string $xml xml content to parse
+     * @param int $options libxml options, as in DOMDocument::loadXML
+     *
+     * @return boolean true on success, false on error
+     **/
+    public function loadXML(string $xml, int $options = 0): bool
+    {
+        if (!preg_match('/<!DOCTYPE\b/i', $xml)) {
+            // the nbsp entity — declared before the root element,
+            // after an xml declaration if the content carries one
+            $declaration = "";
+
+            if (preg_match('/^<\?xml\b.*?\?>\s*/s', $xml, $matches)) {
+                $declaration = $matches[0];
+                $xml = substr($xml, strlen($declaration));
+            }
+
+            $xml = $declaration . '<!DOCTYPE content [<!ENTITY nbsp "&#160;">]>' . $xml;
+        }
+
+        $internalErrors = libxml_use_internal_errors(true);
+        $loaded = @parent::loadXML($xml, $options);
+        libxml_clear_errors();
+        libxml_use_internal_errors($internalErrors);
+
+        return $loaded;
+    }
+    // }}}
+
+    // {{{ cleanXML()
+    /**
+     * @brief   validates or cleans xml content against the allowed tags
+     *
+     * The xml path of cleanHTML(): the content carries its root node —
+     * the field it belongs to — so the walk covers the children of the
+     * root, the content itself; the root is the field, no content tag,
+     * and is not checked against the list. The html normalizations of
+     * cleanHTML() (paragraph wrapping, list repair) are the form
+     * path's — this one keeps the structure as it is.
+     *
+     * The modes:
+     *
+     * - "clean" — normalizes: disallowed tags are removed (their child
+     *   nodes stay, the text of a removed heading remains), event
+     *   handler attributes and attributes with a dangerous URI scheme
+     *   are removed
+     * - "strict" — the document is not touched, the violations are
+     *   reported
+     *
+     * Both modes return the report — in "clean" mode what was removed:
+     *
+     *     [["type" => "tag", "name" => "h3", "reason" => "not allowed"],
+     *      ["type" => "attribute", "name" => "onclick",
+     *       "reason" => "event handler"], …]
+     *
+     * The attribute whitelist of cleanHTML() is not part of this path:
+     * the xml content carries the database ids and the language
+     * attributes of the stored nodes, they travel with the content.
+     *
+     * @param array $allowedTags array of tags that are allowed inside
+     * @param string $mode "clean" (default) or "strict"
+     *
+     * @return array the report — in clean mode: the removals
+     **/
+    public function cleanXML(array $allowedTags, string $mode = "clean"): array
+    {
+        if (!in_array($mode, ["clean", "strict"], true)) {
+            throw new \InvalidArgumentException("unknown mode: " . $mode);
+        }
+
+        $strict = $mode === "strict";
+        $allowed = [];
+
+        foreach ($allowedTags as $tag) {
+            $allowed[strtolower($tag)] = true;
+        }
+
+        $report = [];
+        $root = $this->documentElement;
+
+        if ($root === null) {
+            return $report;
+        }
+
+        $xpath = new \DOMXPath($this);
+
+        // the content — the descendants of the root; the walk runs in
+        // document order so the report reads top down — the removals
+        // of the clean mode stay safe, a moved node keeps its place
+        // in the list
+        $nodelist = $xpath->query("//*");
+
+        for ($i = 0; $i < $nodelist->length; $i++) {
+            $node = $nodelist->item($i);
+
+            if ($node === $root) {
+                continue;
+            }
+
+            if (!isset($allowed[strtolower($node->nodeName)])) {
+                $report[] = ["type" => "tag", "name" => $node->nodeName, "reason" => "not allowed"];
+
+                if (!$strict) {
+                    // the child nodes stay — the text of the removed
+                    // tag remains in its place
+                    while ($node->firstChild != null) {
+                        $node->parentNode->insertBefore($node->firstChild, $node);
+                    }
+
+                    $node->parentNode->removeChild($node);
+                }
+
+                continue;
+            }
+
+            // the attributes — event handlers and dangerous URI schemes
+            // never belong into content, in both modes
+            for ($j = $node->attributes->length - 1; $j >= 0; $j--) {
+                $attr = $node->attributes->item($j);
+                $attrName = strtolower($attr->name);
+
+                // Remove event handler attributes (on*) — the check of
+                // cleanHTML()
+                if (strpos($attrName, "on") === 0) {
+                    $report[] = ["type" => "attribute", "name" => $attr->name, "reason" => "event handler"];
+
+                    if (!$strict) {
+                        $node->removeAttribute($attr->name);
+                    }
+
+                    continue;
+                }
+
+                // Sanitize href/src/action attributes to block dangerous URI schemes
+                if (in_array($attrName, ["href", "src", "action", "formaction"])) {
+                    $attrValue = trim($attr->value);
+
+                    foreach (self::DANGEROUS_SCHEMES as $dangerous) {
+                        $prefix = $dangerous . ":";
+
+                        if (stripos($attrValue, $prefix) === 0) {
+                            $this->reportScheme($report, $attr, $attrValue);
+
+                            if (!$strict) {
+                                $node->removeAttribute($attr->name);
+                            }
+
+                            break;
+                        }
+
+                        // leading whitespace or comments must not hide
+                        // the scheme — as in cleanHTML()
+                        if (preg_match('/^\s*(?:\/\*.*\*\/\s*)?' . preg_quote($prefix, "/") . "/i", $attrValue)) {
+                            $this->reportScheme($report, $attr, $attrValue);
+
+                            if (!$strict) {
+                                $node->removeAttribute($attr->name);
+                            }
+
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        return $report;
+    }
+    // }}}
+
+    // {{{ reportScheme()
+    /**
+     * @brief   adds a dangerous scheme violation to the report
+     *
+     * @param array $report the report, added to
+     * @param \DOMAttr $attr the attribute with the scheme
+     * @param string $attrValue the trimmed value
+     *
+     * @return void
+     **/
+    protected function reportScheme(array &$report, \DOMAttr $attr, string $attrValue)
+    {
+        $report[] = [
+            "type" => "attribute",
+            "name" => $attr->name,
+            "value" => $attrValue,
+            "reason" => "dangerous scheme",
+        ];
     }
     // }}}
 
