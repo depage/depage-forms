@@ -169,19 +169,27 @@ class Number extends Text
     }
     // }}}
 
-    // {{{ typeCastValue()
+    // {{{ normalizeValue()
     /**
-     * @brief   Converts value to element specific type.
+     * @brief   normalizes a number to its canonical form — dot decimal,
+     *          the form the number widgets write their value back in —
+     *          so a value stored in any locale reads the same
+     *          everywhere; the heuristic typeCastValue() reads user
+     *          input with: spaces dropped, repeated marks read as
+     *          thousand marks, the last remaining mark read as the
+     *          decimal mark. Based on (parseFloat)
+     *          http://www.php.net/manual/en/function.floatval.php#84793
      *
-     * Based on (parseFloat) http://www.php.net/manual/en/function.floatval.php#84793
-     *
-     * @return void
+     * @param   mixed $value  the value to normalize
+     * @return  string|null   the canonical value, null when it is no number
      **/
-    protected function typeCastValue(): void
+    public static function normalizeValue($value): ?string
     {
-        $ptString = $this->value;
+        if (!is_scalar($value)) {
+            return null;
+        }
 
-        $pString = str_replace(" ", "", $ptString);
+        $pString = str_replace(" ", "", (string) $value);
 
         // assume if we have more than one mark it's a thousand mark -> remove them
         if (substr_count($pString, ",") > 1) {
@@ -206,12 +214,26 @@ class Number extends Text
         $pString = str_replace(",", ".", $pString);
 
         if ($pString !== "" && preg_match("/^[-+]?\d*\.?\d*$/", $pString)) {
-            $this->value = (float) $pString;
-        } else {
-            $this->value = null;
+            // the canonical string of the number — the form a value
+            // is stored and written back in
+            return (string) (float) $pString;
         }
+
+        return null;
     }
     // }}}
+
+    // {{{ typeCastValue()
+    /**
+     * @brief   Converts value to element specific type.
+     *
+     * @return void
+     **/
+    protected function typeCastValue(): void
+    {
+        $normalized = self::normalizeValue($this->value);
+        $this->value = $normalized === null ? null : (float) $normalized;
+    }
 
     // {{{ getStringValue()
     /**
